@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attendance Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+      padding: 0;
+      margin: 0;
+    }
+    .navbar {
+      background: #2c3e50;
+      padding: 10px;
+      border-radius: 10px;
+      margin: 20px auto 30px auto;
+      text-align: center;
+      max-width: 900px;
+    }
+    .navbar a {
+      color: white;
+      text-decoration: none;
+      margin: 0 15px;
+      font-size: 1.1em;
+    }
+    .navbar a:hover {
+      text-decoration: underline;
+    }
+    .main-container {
+      background: white;
+      padding: 40px 20px 30px 20px;
+      border-radius: 16px;
+      max-width: 900px;
+      margin: auto;
+      box-shadow: 0 0 16px rgba(0,0,0,0.07);
+      text-align: center;
+    }
+    .main-title {
+      font-size: 2.3em;
+      font-weight: 600;
+      margin-bottom: 10px;
+      letter-spacing: -1px;
+    }
+    .main-subtitle {
+      color: #555;
+      font-size: 1.1em;
+      margin-bottom: 30px;
+    }
+    .attendance-section {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      padding: 30px 16px 20px 16px;
+      max-width: 600px;
+      margin: 40px auto 0 auto;
+    }
+    .login, .dashboard {
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      max-width: none;
+      margin: 0;
+      box-shadow: none;
+    }
+    .student-list {
+      margin-top: 20px;
+    }
+    .student-list label {
+      display: block;
+      margin: 5px 0;
+    }
+    .date-header {
+      font-weight: bold;
+      margin-top: 20px;
+    }
+    button {
+      margin-top: 10px;
+      padding: 8px 18px;
+      border-radius: 6px;
+      border: none;
+      background: #2c3e50;
+      color: #fff;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #34495e;
+    }
+    .hidden {
+      display: none;
+    }
+    .header-hero {
+      position: relative;
+      width: 100%;
+      min-height: 240px;
+      background: url('header-bg.jpg') center/cover no-repeat, #2c3e50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0 0 24px 24px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    .header-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(44,62,80,0.60);
+      z-index: 1;
+    }
+    .header-content {
+      position: relative;
+      z-index: 2;
+      color: #fff;
+      text-align: center;
+      padding: 40px 10px 40px 10px;
+      width: 100%;
+      max-width: 900px;
+    }
+    .header-content .main-title {
+      font-size: 2.5em;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: -1px;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+    .header-content .main-subtitle {
+      color: #e0e6ed;
+      font-size: 1.2em;
+      margin-bottom: 0;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    @media (max-width: 700px) {
+      .main-container, .navbar {
+        max-width: 98vw;
+        padding: 10px 2vw;
+      }
+      .attendance-section {
+        max-width: 98vw;
+      }
+      .header-content .main-title {
+        font-size: 1.5em;
+      }
+      .header-content .main-subtitle {
+        font-size: 1em;
+      }
+    }
+  </style>
+</head>
+<body>
+    <div class="navbar">
+      <a href="index.html">Home</a>
+      <a href="about.html">About Us</a>
+    </div>
+    <div class="header-hero">
+      <div class="header-content">
+        <div class="main-title">Attendance Tracker</div>
+        <div class="main-subtitle">
+          Welcome! Please log in to mark or view attendance records.
+        </div>
+      </div>
+    </div>
+    <div class="main-container">
+      <div class="attendance-section">
+        <div id="login" class="login">
+          <h2>Login</h2>
+          <label>Role:
+            <select id="role">
+              <option value="secretary">Secretary</option>
+              <option value="teacher">Teacher</option>
+              <option value="parent">Parent</option>
+            </select>
+          </label><br>
+          <label>Username: <input type="text" id="username" /></label><br>
+          <label>Password: <input type="password" id="password" /></label><br>
+          <button onclick="login()">Login</button>
+        </div>
+        <div id="dashboard" class="dashboard hidden">
+          <h2>Attendance Dashboard (<span id="userRole"></span>)</h2>
+          <div id="notification" class="hidden"></div>
+          <div id="secretaryPanel" class="hidden">
+            <div class="date-header">Mark Attendance for Today: <span id="todayDate"></span></div>
+            <div class="student-list" id="secretaryList"></div>
+            <button onclick="saveAttendance()">Save Today's Record</button>
+          </div>
+          <div id="teacherPanel" class="hidden">
+            <label>Pick a Date: <input type="date" id="historyDate" /></label>
+            <button onclick="viewHistory()">View Record</button>
+            <div id="historyResult"></div>
+          </div>
+          <div id="parentPanel" class="hidden">
+            <div id="parentNotification"></div>
+          </div>
+          <button onclick="logout()">Logout</button>
+        </div>
+      </div>
+    </div>
+    <script>
+      const students = ["Sacata", "Lozada", "Salvador", "Rodriguez", "Narag", "Peñares", "Perdon", "Paras", "Ulang", "Tuando", "Santos"];
+      let attendanceRecords = {};
+      let currentUser = {};
+
+      function login() {
+        const role = document.getElementById("role").value;
+        const user = document.getElementById("username").value;
+        const pass = document.getElementById("password").value;
+
+        if ((role === "teacher" && user === "Teacher" && pass === "Teacher123") ||
+            (role === "secretary" && user === "Secretary" && pass === "Secretary123") ||
+            (role === "parent" && user === "Parent" && pass === "Parent123")) {
+          currentUser = { role, user };
+          document.getElementById("login").classList.add("hidden");
+          document.getElementById("dashboard").classList.remove("hidden");
+          document.getElementById("userRole").textContent = role;
+          loadRolePanel(role);
+        } else {
+          alert("Invalid credentials.");
+        }
+      }
+
+      function logout() {
+        currentUser = {};
+        document.getElementById("dashboard").classList.add("hidden");
+        document.getElementById("login").classList.remove("hidden");
+      }
+
+      function loadRolePanel(role) {
+        const today = new Date().toISOString().split("T")[0];
+        document.getElementById("todayDate").textContent = today;
+        document.getElementById("secretaryPanel").classList.add("hidden");
+        document.getElementById("teacherPanel").classList.add("hidden");
+        document.getElementById("parentPanel").classList.add("hidden");
+
+        if (role === "secretary") {
+          document.getElementById("secretaryPanel").classList.remove("hidden");
+          const list = document.getElementById("secretaryList");
+          list.innerHTML = "";
+          students.forEach(name => {
+            list.innerHTML += `<label><input type="checkbox" id="${name}" /> ${name}</label>`;
+          });
+        } else if (role === "teacher") {
+          document.getElementById("teacherPanel").classList.remove("hidden");
+        } else if (role === "parent") {
+          document.getElementById("parentPanel").classList.remove("hidden");
+          const record = attendanceRecords[today];
+          let result = "<h3>Today's Attendance:</h3><ul>";
+          if (record) {
+            students.forEach(name => {
+              const status = record.present.includes(name) ? "Present" : "Absent";
+              result += `<li>${name}: ${status}</li>`;
+            });
+          } else {
+            result += "<li>No record yet.</li>";
+          }
+          result += "</ul>";
+          document.getElementById("parentNotification").innerHTML = result;
+        }
+      }
+
+      function saveAttendance() {
+        const today = new Date().toISOString().split("T")[0];
+        const present = [];
+        students.forEach(name => {
+          if (document.getElementById(name).checked) present.push(name);
+        });
+        attendanceRecords[today] = { present };
+        alert("Attendance saved for today!");
+      }
+
+      function viewHistory() {
+        const date = document.getElementById("historyDate").value;
+        const record = attendanceRecords[date];
+        const result = document.getElementById("historyResult");
+        if (!record) {
+          result.innerHTML = "<p>No records for this date.</p>";
+          return;
+        }
+        let output = `<h3>Attendance on ${date}:</h3><ul>`;
+        students.forEach(name => {
+          const status = record.present.includes(name) ? "Present" : "Absent";
+          output += `<li>${name}: ${status}</li>`;
+        });
+        output += "</ul>";
+        result.innerHTML = output;
+      }
+    </script>
+</body>
+</html>
